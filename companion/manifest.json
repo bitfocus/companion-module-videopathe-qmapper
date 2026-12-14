@@ -3,7 +3,7 @@
 	"id": "videopathe-qmapper",
 	"name": "videopathe-qmapper",
 	"shortname": "QMapper",
-	"description": "Control QMapper (video mapping & playback) through its local HTTP API on port 2226",
+	"description": "Control QMapper mapping, playlists, projector, control interfaces, monitoring and media distribution over its HTTP API",
 	"version": "0.0.0",
 	"license": "MIT",
 	"repository": "git+https://github.com/bitfocus/companion-module-videopathe-qmapper.git",
@@ -23,5 +23,23 @@
 	"legacyIds": [],
 	"manufacturer": "Videopathe",
 	"products": ["QMapper"],
-	"keywords": ["video", "mapping", "warp", "playlist", "projection", "ndi", "srt", "blackout"]
+	"keywords": [
+		"video",
+		"mapping",
+		"warp",
+		"playlist",
+		"projection",
+		"ndi",
+		"srt",
+		"blackout",
+		"surfaces",
+		"scenes",
+		"test-patterns",
+		"osc",
+		"volume",
+		"interfaces",
+		"dmx",
+		"monitoring",
+		"schedule"
+	]
 }
