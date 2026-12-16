@@ -1,3 +1,8 @@
+# 1.1.3
+
+- Remove the generated root bundle from the source repository and ignore it
+  so ESLint checks the module's source files.
+
 # 1.1.1
 
 - Restore the source manifest, the development dependencies and the complete

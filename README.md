@@ -1,4 +1,4 @@
-# QMapper — Companion module 1.1.2
+# QMapper — Companion module 1.1.3
 
 A [Bitfocus Companion](https://bitfocus.io/companion) module for **QMapper**, the
 Android video mapping and playback application available on
