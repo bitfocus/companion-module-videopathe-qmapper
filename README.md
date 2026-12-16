@@ -1,171 +1,168 @@
-# companion-module-videopathe-qmapper
+# QMapper — Companion module 1.1.1
 
-A [Bitfocus Companion](https://bitfocus.io/companion) module to control **QMapper**, the video mapping &
-playback application for Android, over its local HTTP API.
+A [Bitfocus Companion](https://bitfocus.io/companion) module for **QMapper**, the
+Android video mapping and playback application available on
+[videopathe.com](https://videopathe.com).
 
-QMapper is available for free on [videopathe.com](https://videopathe.com).
+See [HELP.md](./companion/HELP.md) for operator instructions,
+[CHANGELOG.md](./CHANGELOG.md) for this release, and
+[REVIEW-1.0.4.md](./REVIEW-1.0.4.md) for the earlier refusal fix and validation details.
 
-See [HELP.md](./companion/HELP.md) for the in-Companion help page, and [LICENSE](./LICENSE).
+## Connection
 
-## Scope
+Use Companion 4.2 or later. Start QMapper on the Android device and enter its IP
+address or hostname. The module's **host defaults to blank**. It sends no requests,
+starts no poll/animation timers and logs no repeated errors until a valid host is
+configured. Existing explicitly configured hosts are preserved on upgrade.
 
-The module targets the HTTP API exposed by QMapper on port `2226`. It uses a **polling** model: a single
-`GET /api/status` snapshot per tick, completed by `/api/playlist/status`, `/api/warp`, `/api/blackout` and
-`/api/language` (each of these is optional — a failure on one of them does not drop the connection).
+| Field         | Default | Meaning                                                     |
+| ------------- | ------- | ----------------------------------------------------------- |
+| Host / IP     | Blank   | Android device IP or hostname, without `http://` or `:port` |
+| Port          | 2226    | QMapper HTTP port                                           |
+| Admin PIN     | Blank   | Only if QMapper's web administration is PIN-protected       |
+| Poll interval | 1000 ms | Main status/playback sampling, minimum 250 ms               |
+| Animate       | On      | Interpolated primary progress bar and blackout pulse        |
 
-The default poll interval is `400 ms`, which is fast enough to drive an animated progress bar; the module
-also interpolates the playback position between two polls so the bar keeps moving smoothly.
+IPv4, hostnames and IPv6 are supported. An invalid host/port produces an
+explanation in Bad Configuration without starting requests. A configured offline
+device is probed through `/api/status` alone, with retry delays increasing up to
+60 seconds and one warning per outage. Recovery restores normal sampling.
 
-It covers:
+The main status and playback endpoints supply the primary readouts. Mapping,
+blackout, language, saved playlists, secondary sources and show catalogues are
+sampled at a slower five-second cadence (with volume and hotspot state) and
+refreshed after commands; the interface catalogue every 15 seconds. These
+optional endpoints do not take the connection down if an older QMapper lacks
+them. Variables are sent only when their values change, and animation stays idle
+when there is nothing to animate.
 
-- playlist transport, direct index playback, per-item enable/disable, reload and playlist settings
-- active source switching (Playlist / NDI / OMT / SRT / RTSP / USB) with fade or cut transition
-- disconnection of the network inputs (RTSP, USB, WebRTC)
-- blackout (toggle / on / off), with a pulsing button feedback
-- warp & mapping: grid display, main output visibility, per-layer visibility, colour correction
-- inter-device sync mode (Off / Master / Slave) and the MQTT transport toggle
-- UI language switching
-- 39 Companion variables covering playback, mapping and device system info
-- 16 feedbacks, including two animated ones (progress bar, pulsing blackout)
-- ready-made presets grouped by Playlist, Now playing, Sources, Output, Warp, Warp layers, Sync, App and Readouts
+## Controls
 
-## Requirements
+Existing action and feedback IDs remain unchanged.
 
-- QMapper running on the Android device, with its web server active
-- The Android device and the Companion machine on the same network
-- Companion 3.x
+| Area                       | Controls                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Primary playlist           | Play/pause/stop, next/previous, zero-based index, item enable toggle, reload, repeat/transition settings, shuffle, seek |
+| Active source              | Playlist, NDI, OMT, SRT, RTSP, USB and HDMI; disconnect RTSP/USB/WebRTC inputs                                          |
+| Output                     | Blackout, global mapping-grid switch, visibility, global colour correction                                              |
+| Individual video surfaces  | Stable-ID selection, grid enable/colour, visibility, opacity and surface colour correction                              |
+| Source copies              | Duplicate the same source without a decoder; quarter-turn rotation, mirrors, source crop and per-copy pattern override  |
+| Saved playlists            | Save/update working playlist, load/play, rename, duplicate and return to previous playlist                              |
+| Secondary playback         | Independent transport and cue, choose another saved/current playlist, capacity benchmark, add/remove source             |
+| Show                       | Recall scene, arm cue, GO, test/cancel fallback and return to live                                                      |
+| Calibration                | All 15 projection patterns and return to source                                                                         |
+| App/control                | Sync mode, MQTT enable plus actual broker connection feedback, seven UI languages                                       |
+| Audio (2026.12)            | Set volume, step up/down without an on-screen bar, mute/unmute; muted and level feedbacks                               |
+| Interfaces (2026.12)       | Operate any interface button, switch, slider or playback block by stable ID; auto-black delay                           |
+| Network (2026.12)          | Local Wi-Fi hotspot on/off with its name and password as variables; send an OSC message from QMapper                    |
+| Advanced (2026.12)         | Play/pause toggle, blackout fade/cut, any command of QMapper's MQTT/interface vocabulary                                |
+| Projector (2026.12)        | Rest (black, light source at its minimum) on/off/toggle, light source power eco to maximum; state feedbacks             |
+| Transitions (2026.12)      | Next, previous or indexed media with a crossfade, a fade through black or a cut, for one change                         |
+| Monitoring (2026.12)       | Frozen picture on this device, offline or frozen Slaves and fleet devices, per-device tallies, clear alerts             |
+| Distribution (2026.12)     | Copy the playlist media (and optionally the playlist) to Slaves and fleet devices, with checks; cancel; progress        |
+| DMX and schedule (2026.12) | DMX input signal and frame rate; schedule mode, next change, today's sunrise and sunset                                 |
 
-## Setup
+Dynamic dropdowns and presets follow the device's surfaces, saved playlists,
+secondary sources and scenes. New surface actions use IDs, so renaming a surface
+does not redirect a stored button. Companion resolves variables in the text fields
+that offer them (ID overrides, command values, OSC) before an action runs; the
+module sends the result as it is. Presets reference variables through the
+connection's label.
 
-1. Start QMapper on the Android device.
-2. Note the device IP address (QMapper shows it in its interface / system info).
-3. In Companion, add a **Videopathe: QMapper** connection and fill in:
+Surface, playlist, secondary-source and show functions use the **QMapper
+2026.11.0 API**; audio, interfaces, hotspot, OSC, blackout and media transitions,
+projector rest and light source, monitoring, media distribution, DMX and schedule
+readouts and the admin PIN use **QMapper 2026.12.0**. An older QMapper answers 404
+to these reads: their feedbacks stay off and their variables empty, without
+warnings. Device-specific capture inputs remain subject
+to the hardware's own support.
 
-| Field                                      | Default     | Description                                                                |
-| ------------------------------------------ | ----------- | -------------------------------------------------------------------------- |
-| **QMapper host / IP**                      | `127.0.0.1` | IP address of the Android device running QMapper, e.g. `192.168.1.50`      |
-| **Port**                                   | `2226`      | QMapper HTTP API port                                                      |
-| **Poll interval (ms)**                     | `400`       | Feedback refresh rate. Lower = smoother progress bar, more network traffic |
-| **Animate progress bar & blackout button** | on          | Enables the moving progress bar and the pulsing blackout button            |
+## Admin PIN
 
-4. Save, and confirm the connection reaches the `ok` status.
-5. Drag presets from the module onto your buttons.
+QMapper 2026.12 can protect its web administration with a PIN. Enter it in the
+secret **Admin PIN** field. The module signs in once through `/api/auth/login` and
+sends the 30-day session cookie afterwards, rather than the PIN on every poll
+(QMapper checks a PIN with a deliberately slow hash). An expired session is
+renewed automatically. A missing or rejected PIN is reported as a configuration
+error and is never retried until the field changes, so polling cannot trigger
+QMapper's lockout of this computer. Interface pages and their commands stay
+public on QMapper and do not need the PIN.
 
-## Actions
+## Independent playback and copies
 
-| Action                                          | Options                                                | Notes                                                                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| General: Refresh state now                      | —                                                      | Forces an immediate poll                                                                                                        |
-| Playlist: Play / Pause / Stop / Next / Previous | —                                                      | Transport                                                                                                                       |
-| Playlist: Play item at index                    | index (0-based)                                        |                                                                                                                                 |
-| Playlist: Toggle item enabled at index          | index (0-based)                                        | Enables/disables an item without editing the playlist                                                                           |
-| Playlist: Reload                                | —                                                      |                                                                                                                                 |
-| Playlist: Settings                              | repeat mode, auto restart, source transition, duration | Repeat: none / one / all                                                                                                        |
-| Source: Switch active source                    | source, transition, fade duration, USB device key      | Sources: Playlist, NDI, OMT, SRT, RTSP (last URL), USB capture. The USB device key is optional — blank opens the default device |
-| Source: Disconnect a network input              | RTSP / USB / WebRTC                                    | Returns to the playlist source                                                                                                  |
-| Output: Blackout                                | toggle / on / off                                      |                                                                                                                                 |
-| Warp: Show mapping grid                         | toggle / on / off                                      |                                                                                                                                 |
-| Warp: Main output visibility                    | toggle / on / off                                      |                                                                                                                                 |
-| Warp: Layer visibility                          | layer, toggle / on / off                               | The layer list is rebuilt automatically from QMapper; custom names are accepted                                                 |
-| Warp: Colour correction                         | brightness, contrast, red, green, blue                 | Brightness `-1…1`, the others `0…2`                                                                                             |
-| Sync: Set sync mode                             | Off / Master / Slave                                   | Multi-device synchronisation                                                                                                    |
-| MQTT: Enable / disable                          | toggle / enable / disable                              | The MQTT transport, separate from the sync mode above                                                                           |
-| App: Language                                   | Français / English                                     |                                                                                                                                 |
+A **copy** displays an existing source again; duplicating one does not allocate
+another player. Its own mapping, grid, surface colour and opacity can differ.
 
-WebRTC is a receiver started by an incoming offer, so it cannot be _switched to_ from a button — only
-observed through a feedback and disconnected.
+A **secondary source** adds independent playback and its mapped surface. It can
+play the current working playlist or a saved playlist at another cue. Secondary
+surfaces are silent, matching QMapper. Source transport buttons identify that
+source explicitly and never go through the primary `/api/playlist/play` route.
 
-## Feedbacks
+Use **Secondary source: Test capacity** from Companion for the selected playlist
+and starting cue before using **Add independent playlist**. Creation requires a
+completed `ok` or `limit` verdict for the same choices and current source set;
+the result is consumed after one creation. An insufficient or blocked result
+must be handled in QMapper's own interface. A new test is required after adding
+or removing a source. A secondary cue number starts at **1**, counting enabled,
+playable items; existing primary-index actions retain their **0-based** index.
 
-| Feedback                             | Type     | Description                                                                           |
-| ------------------------------------ | -------- | ------------------------------------------------------------------------------------- |
-| Connection is OK                     | boolean  | The module is reaching QMapper                                                        |
-| Playlist is playing                  | boolean  |                                                                                       |
-| Playlist is stopped / paused         | boolean  |                                                                                       |
-| Shuffle is enabled                   | boolean  |                                                                                       |
-| Current playlist index matches       | boolean  | Compares against a 0-based index                                                      |
-| Blackout is active                   | boolean  |                                                                                       |
-| **Blackout — pulsing**               | advanced | The button pulses red while blackout is active                                        |
-| Mapping grid is shown                | boolean  |                                                                                       |
-| Warp: Main output is visible         | boolean  |                                                                                       |
-| Warp: Layer is visible               | boolean  | Per named layer                                                                       |
-| Active source matches                | boolean  | Playlist / NDI / OMT / SRT / RTSP / WebRTC / USB                                      |
-| Sync mode matches                    | boolean  | Off / Master / Slave                                                                  |
-| MQTT is enabled                      | boolean  |                                                                                       |
-| UI language matches                  | boolean  |                                                                                       |
-| Remaining time comparison            | boolean  | `<`, `<=`, `>=`, `>` against a number of seconds — useful for an end-of-media warning |
-| **Playlist progress bar (animated)** | advanced | Draws a progress bar directly on the button, interpolated between polls               |
+## Feedbacks and variables
 
-## Variables
+Alongside the original readouts, this release adds:
 
-All variables are prefixed with `$(videopathe-qmapper:…)`.
+- Per-surface grid enabled / colour feedbacks and grid colour presets.
+- Secondary playing/paused/stopped/error feedbacks, capacity-test progress and verdict.
+- Active/modified saved playlist, scene-active, cue-armed, fallback and calibration feedbacks.
+- Actual MQTT connection state, separate from the existing enabled setting.
+- `source_1_…` through `source_4_…`: ID, name, state, item, cue, playlist ID and error.
+- `saved_playlist_id`, `saved_playlist_modified`, `saved_playlist_count`,
+  `saved_playlist_last_error`, `surface_ids`, `main_grid_color`.
+- `active_scene`, `current_cue`, `armed_cue`, `show_busy`, `show_last_error`,
+  `show_fallback_active`, `test_pattern`, `test_pattern_active`,
+  `source_benchmark_running`, `source_benchmark_progress`,
+  `source_benchmark_verdict`, `mqtt_state`, `mqtt_connected`.
 
-**Connection & device** — `connection_status`, `server_url`, `device_name`, `device_ip`, `app_version`
+Slots describe the current device catalogue order. Use the reported source ID
+when pinning an action to a particular source. Removed sources clear their slot
+values. No secondary playhead time is invented: that API exposes state and cue,
+not a playback clock.
 
-**Playback** — `playing`, `shuffle`, `position`, `duration`, `remaining`, `progress_percent`
+Version 1.1.0 adds `projector_rest`, `projector_rest_by_schedule`,
+`projector_lamp`, `watchdog_local`, `watchdog_issue_count`, `watchdog_issues`,
+`watchdog_last_alert`, `distribution_state`, `distribution_phase`,
+`distribution_progress`, `distribution_devices`, `distribution_errors`,
+`distribution_media`, `dmx_signal`, `dmx_fps`, `dmx_last_action`, `schedule_mode`,
+`schedule_next_change`, `schedule_next_mode`, `sunrise` and `sunset`.
 
-**Current media** — `current_filename`, `current_index`, `enabled_index`, `enabled_count`, `source_mode`,
-`source_mode_label`
+Playlist-library and show operations can finish asynchronously after HTTP
+acknowledgement. Their busy/error fields and the device UI report completion.
 
-**Output & mapping** — `blackout`, `grid_visible`, `main_visible`, `layer_count`, `layer_names`, `sync_mode`,
-`sync_mode_label`, `mqtt_enabled`, `language`
+## Mapping updates
 
-**Device system info** — `cpu_usage`, `fps`, `cpu_temp`, `ram_used`, `ram_total`, `resolution`,
-`refresh_rate`, `active_layers`, `loaded_media`, `connection_type`
+QMapper's current HTTP API writes a complete layer list. The module fetches the
+latest list, changes only the selected layer and serializes its own mapping
+edits. Geometry, soft edges, source IDs, image data and unknown layer fields are
+preserved. Concurrent edits from another controller are not atomic with this
+read/modify/write operation.
 
-## Presets
+## Development and validation
 
-Ready-made buttons, grouped in the Presets tab. Every preset also carries a "connection lost" feedback that
-turns the button dark red when QMapper is unreachable.
-
-- **Playlist** — Play, Pause, Stop, Previous, Next, Shuffle indicator
-- **Now playing** — media name + index, animated progress bar with elapsed/remaining time, percent readout
-- **Sources** — one switch button per source (Playlist, NDI, OMT, SRT, RTSP, USB), a WebRTC indicator that
-  doubles as a disconnect button, and an RTSP disconnect button
-- **Output** — pulsing blackout toggle
-- **Warp** — mapping grid toggle, main output visibility
-- **Warp layers** — one toggle button per named layer, rebuilt whenever QMapper's layer set changes
-- **Sync** — Sync Off / Master / Slave, MQTT toggle
-- **App** — FR / EN language buttons
-- **Readouts** — connection status + active source, system readout (CPU / FPS / temperature)
-
-## Development
+Use Node **22.20+** within the Node 22 series, and Yarn 4:
 
 ```sh
 corepack enable
-yarn install
-yarn build      # compiles TypeScript to dist/
-yarn dev        # watch mode — recommended while testing with Companion
-yarn lint       # eslint + prettier
-yarn format     # applies prettier
-yarn package    # builds a .tgz for Companion
+yarn install --immutable
+yarn lint
+yarn test
+yarn package
 ```
 
-To test in Companion developer mode, set Companion's **Developer modules path** to the _parent_ folder
-containing `companion-module-videopathe-qmapper` — not to the module folder itself — then add a
-**Videopathe: QMapper** connection. In watch mode, Companion reloads the module when the files are rebuilt.
+The official Companion tooling produces `videopathe-qmapper-1.1.1.tgz` for local
+installation. For the GitHub release, tag a commit containing the source
+`package.json`, `yarn.lock`, `companion/` and `src/` at the repository root.
+The build fills in the source manifest's placeholder version and writes its
+generated files under `pkg/`.
 
-## API reference
-
-- `GET /api/status` — aggregated state snapshot (playlist, current media, warp, control, system)
-- `GET /api/playlist/status` — authoritative playback position / duration
-- `GET /api/warp` — mapping layers and their visibility
-- `GET /api/blackout`, `GET /api/language` — extra state
-- `POST /api/playlist/*` — transport, index playback, item toggle, reload, settings
-- `POST /api/control/source-switch`, `POST /api/control/sync-mode`, `POST /api/control/settings`
-- `POST /api/warp/show-grid`, `/api/warp/visibility/main`, `/api/warp/visibility/layer`, `/api/warp/color`
-- `POST /api/blackout`, `POST /api/language`, `POST /api/{rtsp,usb,webrtc}-input/disconnect`
-
-QMapper exposes an interactive API documentation inside its own web interface (`http://<device-ip>:2226`).
-
-## Troubleshooting
-
-- **Connection failure** — check the IP address, that both devices are on the same network, and that QMapper
-  is in the foreground on the Android device.
-- **Choppy progress bar** — lower the poll interval (e.g. `250 ms`) and make sure _Animate_ is enabled.
-- **A warp layer is missing from the dropdown** — the list comes from QMapper and only contains _named_
-  layers. Rename the layer in QMapper, or type the name manually (the dropdown accepts custom values).
-
-## License
-
-MIT
+Tests mock the Companion host and exercise the real module callbacks. Additional
+HTTP tests use an isolated loopback protocol fixture; they do not contact Android
+hardware. Live decoder capacity and rendering still depend on the target device.

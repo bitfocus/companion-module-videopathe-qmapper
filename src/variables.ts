@@ -8,10 +8,18 @@ import {
 	sourceModeLabel,
 	syncModeLabel,
 } from './state.js'
+import { extraVariables } from './extras.js'
+import { featureVariables } from './features.js'
+import { OPERATION_VARIABLES, operationVariables } from './operations.js'
 import type { ModuleInstance } from './main.js'
 
 export function UpdateVariableDefinitions(self: ModuleInstance): void {
 	self.setVariableDefinitions([
+		...Object.keys({ ...featureVariables(self), ...extraVariables(self) }).map((variableId) => ({
+			variableId,
+			name: variableId.replace(/_/g, ' '),
+		})),
+		...Object.entries(OPERATION_VARIABLES).map(([variableId, name]) => ({ variableId, name })),
 		{ variableId: 'connection_status', name: 'Connection status' },
 		{ variableId: 'server_url', name: 'Server URL' },
 		{ variableId: 'device_name', name: 'Device name' },
@@ -67,6 +75,9 @@ export function buildVariableValues(self: ModuleInstance): CompanionVariableValu
 	const control = status?.control
 
 	return {
+		...featureVariables(self),
+		...extraVariables(self),
+		...operationVariables(self),
 		connection_status: self.isConnected ? 'ok' : self.lastError ? 'connection_failure' : 'disconnected',
 		server_url: self.getBaseUrl(),
 		device_name: control?.deviceName ?? '',

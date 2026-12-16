@@ -2,6 +2,9 @@ import { combineRgb, type CompanionFeedbackDefinitions, type DropdownChoice } fr
 import { COMPARISON_CHOICES, LANGUAGE_CHOICES, SOURCE_MODE_MATCH_CHOICES, SYNC_MODE_CHOICES } from './choices.js'
 import { drawProgressBarPng } from './png.js'
 import { remainingMs, safeNumber, sourceModeGroup } from './state.js'
+import { addExtraFeedbacks } from './extras.js'
+import { addFeatureFeedbacks } from './features.js'
+import { addOperationFeedbacks } from './operations.js'
 import type { ModuleInstance } from './main.js'
 
 function compare(operator: string, actual: number, expected: number): boolean {
@@ -176,5 +179,8 @@ export function UpdateFeedbacks(self: ModuleInstance): void {
 		},
 	}
 
+	addFeatureFeedbacks(self, feedbacks)
+	addExtraFeedbacks(self, feedbacks)
+	addOperationFeedbacks(self, feedbacks)
 	self.setFeedbackDefinitions(feedbacks)
 }

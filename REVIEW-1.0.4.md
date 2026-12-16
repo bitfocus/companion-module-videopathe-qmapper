@@ -1,13 +1,16 @@
-# Companion submission follow-up — QMapper 1.0.4
+# QMapper 1.1.1 follow-up to the review of v1.0.4
 
 ## Reported refusal
 
-The reviewer reported that first load repeatedly contacted `127.0.0.1` and logged
-errors before the Android device IP had been entered.
+The source at tag `v1.0.4` still used loopback by default and shipped the
+original actions. The full source and the following corrections are included
+in the `1.1.1` submission. The v1.1.0 tag used the generated package's
+`package.json`, which omitted the Companion build tools. The source manifest
+and complete source tree must be committed together.
 
 ### Resolution
 
-- `GetConfigFields()` now defaults Host to an empty string.
+- Host defaults to an empty string and has hostname and IP validation.
 - Invalid/blank host or port starts no HTTP requests and no animation/poll timers.
 - A blank host stays silent in the log. The configuration status explains what
   should be entered.
@@ -18,7 +21,7 @@ errors before the Android device IP had been entered.
 
 ## Recent-feature coverage
 
-| QMapper feature                   | Module 1.0.4                                                                                     |
+| QMapper feature                   | Module 1.1.1                                                                                     |
 | --------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Global and individual grids       | Global toggle plus per-surface enable and colour; stable IDs and RGB presets.                    |
 | Surface colour/opacity/visibility | Per-surface controls; fresh layer read preserves warp, soft edges and other fields.              |
@@ -33,7 +36,7 @@ errors before the Android device IP had been entered.
 | HDMI and languages                | HDMI source and all seven supported UI languages.                                                |
 
 The commands follow the Android handler and model contracts in this QMapper
-2026.11.0 checkout. The module does not require a new Android API endpoint. It is
+2026.12.0 checkout. It is
 an operator control surface; full mapping/project/planning editors remain in the
 QMapper interface.
 
@@ -65,7 +68,7 @@ the connection online. The fixture never connects to Android hardware.
 
 Release checks: Node 22, Yarn immutable install, TypeScript build, lint, tests and
 the official Companion package builder. The generated manifest must identify
-version 1.0.4. The archive excludes AppleDouble transport metadata.
+version 1.1.1. The archive excludes AppleDouble transport metadata.
 
 This is a local validation report, not a Bitfocus acceptance or a claim of a new
 physical projector/decoder-capacity test.

@@ -1,4 +1,9 @@
-# 1.0.4
+# 1.1.1
+
+- Restore the source manifest, the development dependencies and the complete
+  source tree for Bitfocus CI. The v1.1.0 Git tag contained generated package files.
+
+# 1.1.0
 
 For QMapper 2026.12.0. Existing buttons keep working, also with older QMapper versions.
 
@@ -57,8 +62,8 @@ For QMapper 2026.12.0. Existing buttons keep working, also with older QMapper ve
 - The interface catalogue is read every 15 s; volume and hotspot every 5 s and
   after commands.
 
-- Fix the Bitfocus first-load refusal: blank default host, no HTTP or animation
-  timers before configuration, explanatory invalid-config status.
+- Default to a blank host and validate hostnames and IP addresses. Start HTTP
+  polling and animation only after valid configuration.
 - Probe status before auxiliary endpoints; exponential offline retry to 60 s,
   one warning per outage, recovery logging and a slower auxiliary cadence.
 - Abort lifecycle-bound commands/reads; stale responses and queued edits cannot
@@ -74,5 +79,4 @@ For QMapper 2026.12.0. Existing buttons keep working, also with older QMapper ve
 - Add dynamic presets, entity choices, feedbacks and variable readouts.
 - Replace deprecated visibility callback with an expression; preserve existing
   action/feedback IDs and explicitly configured hosts.
-- Restore template development setup (Husky, lint-staged, CI), add unit and
-  isolated real-HTTP tests; bump module version from 1.0.3 to 1.0.4.
+- Restore the template development setup and add unit and isolated HTTP tests.

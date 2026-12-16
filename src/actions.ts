@@ -9,13 +9,10 @@ import {
 	SYNC_MODE_CHOICES,
 	TRANSITION_CHOICES,
 } from './choices.js'
+import { addExtraActions } from './extras.js'
+import { addFeatureActions } from './features.js'
+import { addOperationActions } from './operations.js'
 import type { ModuleInstance } from './main.js'
-
-function resolveToggle(state: string, current: boolean | undefined): boolean {
-	if (state === 'on') return true
-	if (state === 'off') return false
-	return !(current === true)
-}
 
 export function UpdateActions(self: ModuleInstance): void {
 	// Layer-name choices are rebuilt whenever QMapper's warp layer set changes.
@@ -26,7 +23,7 @@ export function UpdateActions(self: ModuleInstance): void {
 			name: 'General: Refresh state now',
 			options: [],
 			callback: async () => {
-				await self.refreshState()
+				await self.refreshState(true, true)
 			},
 		},
 
@@ -106,7 +103,7 @@ export function UpdateActions(self: ModuleInstance): void {
 					type: 'textinput',
 					label: 'USB device key (optional — blank opens the default device)',
 					default: '',
-					isVisible: (options) => options.sourceMode === 'usb',
+					isVisibleExpression: "$(options:sourceMode) == 'usb'",
 				},
 			],
 			callback: async (event) => {
@@ -132,12 +129,35 @@ export function UpdateActions(self: ModuleInstance): void {
 		// ---- Blackout ----
 		blackout: {
 			name: 'Output: Blackout',
-			options: [{ id: 'state', type: 'dropdown', label: 'Action', default: 'toggle', choices: STATE_CHOICES }],
+			options: [
+				{ id: 'state', type: 'dropdown', label: 'Action', default: 'toggle', choices: STATE_CHOICES },
+				{
+					id: 'transition',
+					type: 'dropdown',
+					label: 'Transition',
+					default: '',
+					choices: [{ id: '', label: 'Device setting' }, ...TRANSITION_CHOICES],
+				},
+				{
+					id: 'fadeMs',
+					type: 'number',
+					label: 'Fade duration (ms, 0 = device setting)',
+					default: 0,
+					min: 0,
+					max: 60000,
+					isVisibleExpression: "$(options:transition) == 'fade'",
+				},
+			],
 			callback: async (event) => {
 				const state = String(event.options.state)
-				// A body-less POST toggles server-side; explicit on/off sets it.
-				if (state === 'toggle') return self.postCmd('/api/blackout')
-				return self.postCmd('/api/blackout', { enabled: state === 'on' })
+				const transition = String(event.options.transition ?? '')
+				const fadeMs = Math.round(Number(event.options.fadeMs) || 0)
+				// Without `enabled` QMapper toggles; a transition is optional (QMapper 2026.12 and later).
+				const body: Record<string, unknown> = {}
+				if (state !== 'toggle') body.enabled = state === 'on'
+				if (transition === 'fade' || transition === 'cut') body.transitionMode = transition
+				if (transition === 'fade' && fadeMs > 0) body.fadeDurationMs = Math.min(60000, fadeMs)
+				return self.postCmd('/api/blackout', Object.keys(body).length ? body : undefined)
 			},
 		},
 
@@ -146,9 +166,10 @@ export function UpdateActions(self: ModuleInstance): void {
 			name: 'Warp: Show mapping grid',
 			options: [{ id: 'state', type: 'dropdown', label: 'Action', default: 'toggle', choices: STATE_CHOICES }],
 			callback: async (event) =>
-				self.postCmd('/api/warp/show-grid', {
-					enabled: resolveToggle(String(event.options.state), self.status?.warp?.gridVisible),
-				}),
+				self.postCmd(
+					'/api/warp/show-grid',
+					event.options.state === 'toggle' ? undefined : { enabled: event.options.state === 'on' },
+				),
 		},
 		warp_visibility_main: {
 			name: 'Warp: Main output visibility',
@@ -228,5 +249,14 @@ export function UpdateActions(self: ModuleInstance): void {
 		},
 	}
 
+	addFeatureActions(self, actions)
+	addExtraActions(self, actions)
+	addOperationActions(self, actions)
+	for (const definition of Object.values(actions)) {
+		if (!definition) continue
+		const inner = definition.callback.bind(definition)
+		// Companion resolves variables in text fields that set useVariables before the callback runs.
+		definition.callback = async (event, context) => self.runAction(async () => inner(event, context))
+	}
 	self.setActionDefinitions(actions)
 }

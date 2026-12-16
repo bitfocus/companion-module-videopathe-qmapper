@@ -1,1 +1,45 @@
-{"$schema":"../node_modules/@companion-module/base/assets/manifest.schema.json","id":"videopathe-qmapper","name":"videopathe-qmapper","shortname":"QMapper","description":"Control QMapper mapping, playlists, projector, control interfaces, monitoring and media distribution over its HTTP API","version":"1.1.0","license":"MIT","repository":"git+https://github.com/bitfocus/companion-module-videopathe-qmapper.git","bugs":"https://github.com/bitfocus/companion-module-videopathe-qmapper/issues","maintainers":[{"name":"Quintus","email":"quintus.videopathe@gmail.com"}],"runtime":{"type":"node22","api":"nodejs-ipc","apiVersion":"1.14.1","entrypoint":"../main.js"},"legacyIds":[],"manufacturer":"Videopathe","products":["QMapper"],"keywords":["video","mapping","warp","playlist","projection","ndi","srt","blackout","surfaces","scenes","test-patterns","osc","volume","interfaces","dmx","monitoring","schedule"],"isPrerelease":false}
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"id": "videopathe-qmapper",
+	"name": "videopathe-qmapper",
+	"shortname": "QMapper",
+	"description": "Control QMapper mapping, playlists, projector, control interfaces, monitoring and media distribution over its HTTP API",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/bitfocus/companion-module-videopathe-qmapper.git",
+	"bugs": "https://github.com/bitfocus/companion-module-videopathe-qmapper/issues",
+	"maintainers": [
+		{
+			"name": "Quintus",
+			"email": "quintus.videopathe@gmail.com"
+		}
+	],
+	"runtime": {
+		"type": "node22",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../dist/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Videopathe",
+	"products": ["QMapper"],
+	"keywords": [
+		"video",
+		"mapping",
+		"warp",
+		"playlist",
+		"projection",
+		"ndi",
+		"srt",
+		"blackout",
+		"surfaces",
+		"scenes",
+		"test-patterns",
+		"osc",
+		"volume",
+		"interfaces",
+		"dmx",
+		"monitoring",
+		"schedule"
+	]
+}

@@ -23,6 +23,7 @@ export const SOURCE_MODE_CHOICES: DropdownChoice[] = [
 	{ id: 'srt', label: 'SRT input' },
 	{ id: 'rtsp', label: 'RTSP input (last URL)' },
 	{ id: 'usb', label: 'USB capture' },
+	{ id: 'hdmi', label: 'HDMI input' },
 ]
 
 // Sources that use /api/control/source-switch with a fade/cut transition.
@@ -50,6 +51,7 @@ export const SOURCE_MODE_MATCH_CHOICES: DropdownChoice[] = [
 	{ id: 'rtsp', label: 'RTSP' },
 	{ id: 'webrtc', label: 'WebRTC' },
 	{ id: 'usb', label: 'USB' },
+	{ id: 'hdmi', label: 'HDMI' },
 ]
 
 export const TRANSITION_CHOICES: DropdownChoice[] = [
@@ -72,6 +74,11 @@ export const REPEAT_MODE_CHOICES: DropdownChoice[] = [
 export const LANGUAGE_CHOICES: DropdownChoice[] = [
 	{ id: 'fr', label: 'Français' },
 	{ id: 'en', label: 'English' },
+	{ id: 'es', label: 'Español' },
+	{ id: 'it', label: 'Italiano' },
+	{ id: 'de', label: 'Deutsch' },
+	{ id: 'pt', label: 'Português' },
+	{ id: 'nl', label: 'Nederlands' },
 ]
 
 export const COMPARISON_CHOICES: DropdownChoice[] = [
