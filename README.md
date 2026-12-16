@@ -1,4 +1,4 @@
-# QMapper — Companion module 1.1.1
+# QMapper — Companion module 1.1.2
 
 A [Bitfocus Companion](https://bitfocus.io/companion) module for **QMapper**, the
 Android video mapping and playback application available on
@@ -157,7 +157,7 @@ yarn test
 yarn package
 ```
 
-The official Companion tooling produces `videopathe-qmapper-1.1.1.tgz` for local
+The official Companion tooling produces `videopathe-qmapper-1.1.2.tgz` for local
 installation. For the GitHub release, tag a commit containing the source
 `package.json`, `yarn.lock`, `companion/` and `src/` at the repository root.
 The build fills in the source manifest's placeholder version and writes its

@@ -1,6 +1,6 @@
 # QMapper
 
-Control QMapper on an Android device over its HTTP API. Module version **1.1.1**.
+Control QMapper on an Android device over its HTTP API. Module version **1.1.2**.
 
 ## Connect
 

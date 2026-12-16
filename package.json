@@ -1,6 +1,6 @@
 {
   "name": "companion-module-videopathe-qmapper",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Bitfocus Companion module for QMapper",
   "main": "dist/main.js",
   "type": "module",
